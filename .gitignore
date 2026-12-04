@@ -1,0 +1,19 @@
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Raw eval transcripts (only summaries are committed)
+evals/results/raw/
+evals/.tmp/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

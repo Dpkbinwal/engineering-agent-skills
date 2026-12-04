@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Skills POC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product walkthrough shown to engineers and stakeholders
+   IDEA a transit network map: the router plans a route, each skill is a station, evidence gates are the platforms
+   PICTURE the chosen workflow drawn as a route line with stations; a token travels it; the 25-skill network lights up
+   COLOUR deep green ground for the first band, white below, lime-white highlight, coral for risk and blocked gates
+   TYPE Inter Tight 700 display + Inter text, JetBrains Mono only inside agent output
+   LAYOUT laptop: task picker + router verdict across the top, route map full width beneath; then step detail beside the network; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#0f1f1b,#e8f1ec);--mute:light-dark(#4d615b,#9db3aa);--line:light-dark(#d9e3df,#22352f);--card:light-dark(#f4f8f6,#12221d);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--acc:light-dark(#00745f,#7fe0b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);text-wrap:balance;margin-bottom:6px}
+h3{font-size:19px}
+p{margin:.3em 0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:#f2f8f4}
+.top .lede{color:#cfe3da;max-width:62ch;margin-top:10px}
+.pick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #3f7a6c;background:transparent;color:#e9f4ee;cursor:pointer;text-align:left}
+.chip:hover{background:#0a5a4d}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--green);border-color:var(--lime)}
+.chip:focus-visible,button:focus-visible,input:focus-visible,.stn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+#task{flex:1 1 260px;font:16px Inter,sans-serif;min-height:46px;padding:10px 14px;border-radius:10px;border:1px solid #3f7a6c;background:#003a32;color:#fff}
+#task::placeholder{color:#8fb5a9}
+.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--lime);color:var(--green);cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.verdict{background:#003a32;border:1px solid #2c6a5c;border-radius:14px;padding:18px 20px}
+.verdict .k{color:#9fc4b8;font-size:13px}
+.vrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 12px}
+.vrow b{display:block;font:700 22px "Inter Tight",sans-serif;color:#fff;white-space:nowrap}
+.risk-high{color:var(--coral)!important}.risk-med{color:#ffd27a!important}.risk-low{color:var(--lime)!important}
+.why{color:#d6e8e0;font-size:15px}
+.mapband{background:var(--green);padding-top:0;color:#f2f8f4}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.maphead span{color:#b9d6cb;font-size:14px}
+.fig{position:relative;min-height:230px;background:#003a32;border-radius:16px;border:1px solid #2c6a5c}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,sans-serif}
+.stn{cursor:pointer}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
+.phase{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:4px}
+.purpose{color:var(--mute);margin-bottom:12px}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.gate{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,transparent);font-size:15px}
+.gate i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--bg);font:700 13px/22px Inter;text-align:center;font-style:normal}
+.nav{display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.nav .btn{background:var(--green);color:#fff}
+.nav .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.net h3{margin:18px 0 6px;font-size:15px;color:var(--mute);font-family:Inter,sans-serif;letter-spacing:0;font-weight:600}
+.net h3:first-of-type{margin-top:4px}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+.sk{font-size:13.5px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);color:var(--mute);background:transparent}
+.sk.on{background:var(--green);color:#fff;border-color:var(--green)}
+.sk.cur{background:var(--coral);border-color:var(--coral);color:#1b0b07}
+.legend{font-size:13px;color:var(--mute);margin-top:12px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.bars{display:grid;gap:14px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:15px;gap:8px}
+.bar .lbl span:last-child{white-space:nowrap;color:var(--mute)}
+.track{display:grid;gap:3px;margin-top:4px}
+.fill{height:12px;border-radius:6px;transition:width .5s ease}
+.fill.wo{background:color-mix(in srgb,var(--mute) 45%,transparent)}
+.fill.wi{background:var(--acc)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-bottom:12px;flex-wrap:wrap}
+.key b{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+ol.flow{padding-left:20px;margin:8px 0}
+ol.flow li{margin:6px 0}
+.tree{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.foot{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:860px){.pick,.main,.cmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.vrow b{font-size:19px}.fig{min-height:520px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>How Engineering Agent Skills work</h1>
+<p class="lede">Pick a task. The router classifies it, judges the risk, and plans the smallest set of skills to run. Step through the route to see what the agent produces at each station and which evidence gate it must pass before moving on.</p>
+<div class="pick">
+<div>
+<div class="chips" id="chips" role="group" aria-label="Sample tasks"></div>
+<form id="f">
+<label for="task" style="position:absolute;left:-9999px">Describe your own task</label>
+<input id="task" placeholder="Or type a task, e.g. add rate limiting to the login API" autocomplete="off">
+<button class="btn" type="submit">Route it</button>
+</form>
+</div>
+<div class="verdict" aria-live="polite">
+<div class="k">engineering-router verdict</div>
+<div class="vrow">
+<div><span class="k">Type</span><b id="vType"></b></div>
+<div><span class="k">Risk</span><b id="vRisk"></b></div>
+<div><span class="k">Skills</span><b id="vCount"></b></div>
+</div>
+<p class="why" id="vWhy"></p>
+</div>
+</div>
+</div>
+</header>
+
+<section class="band mapband">
+<div class="wrap">
+<div class="maphead"><span id="mapCap">Planned route. Click a station or press play.</span><button class="btn ghost" id="play" type="button">▶ Play route</button></div>
+<div class="fig" id="fig"><svg id="map" role="img" aria-label="Workflow route map"></svg></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap main">
+<div class="panel" id="step"></div>
+<div class="net">
+<h2>The 25-skill network</h2>
+<p class="purpose">Only the skills on this route light up. Everything else stays off, by design.</p>
+<div id="net"></div>
+<p class="legend"><span class="sk on" style="padding:1px 8px">on route</span> &nbsp; <span class="sk cur" style="padding:1px 8px">current station</span> &nbsp; <span class="sk" style="padding:1px 8px">not needed</span></p>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--card)">
+<div class="wrap cmp">
+<div>
+<h2>What the skills should change in agent behaviour</h2>
+<p class="purpose">Each skill ships with pressure scenarios. The same task runs with and without the skill, and the eval rubric scores the difference. These four signals are what the benchmark will measure.</p>
+<div class="key"><span><b style="background:color-mix(in srgb,var(--mute) 45%,transparent)"></b>Agent without skills</span><span><b style="background:var(--acc)"></b>Agent with skills</span></div>
+<div class="bars" id="bars"></div>
+<p class="note">Illustrative target values for this POC, not measured results. Real numbers come from the evals in the next milestone.</p>
+</div>
+<div>
+<h2>How it runs inside a coding agent</h2>
+<ol class="flow">
+<li>Skill folders are copied into the agent's skills directory (Claude Code, Codex, Cursor and others that read the open Agent Skills format).</li>
+<li>The agent sees only each skill's name and one-line description until a task matches it, so 25 skills cost almost nothing at rest.</li>
+<li><b>engineering-router</b> runs first on a new task and picks the route you saw above.</li>
+<li>Each skill loads its full SKILL.md only when its station is reached, produces its artifact, and checks its completion gate.</li>
+<li><b>verification-before-completion</b> always closes the route: no "done" without fresh evidence.</li>
+</ol>
+<div class="tree"><b>Install</b><button class="btn ghost" id="copy" type="button" style="min-height:36px;padding:4px 12px;font-size:14px">Copy</button></div>
+<pre id="inst">git clone &lt;repo-url&gt; engineering-agent-skills
+cp -r engineering-agent-skills/skills/* ~/.claude/skills/
+# then, in your agent:
+"Use engineering-router: add coupon codes to checkout"</pre>
+</div>
+</div>
+</section>
+
+<footer class="band foot"><div class="wrap">Proof of concept for the engineering-agent-skills repository. Scenarios and agent outputs are sample content.</div></footer>
+
+<script>
+{
+const AREAS=[
+["Route & discover",["engineering-router","requirements-grill","codebase-onboarding"]],
+["Model & decide",["domain-modeling","architecture-decision-record"]],
+["Analyse & plan",["change-impact-analysis","implementation-planning"]],
+["Build & debug",["minimal-diff-implementation","test-driven-change","systematic-debugging"]],
+["Core reviews",["code-review","api-contract-review","security-boundary-review","resilience-review"]],
+["Data",["database-change-review","query-performance-review","migration-safety-review"]],
+["Frontend",["ui-quality-review","accessibility-review","performance-budget-review"]],
+["Ship & learn",["regression-test-capture","observability-readiness","release-readiness","incident-to-regression","verification-before-completion"]]];
+const SK={
+"engineering-router":["Route","Select the smallest useful workflow","A classification, risk level and named skill list"],
+"requirements-grill":["Grill","Challenge requirements before implementation","Every open question is answered or logged as an explicit assumption"],
+"codebase-onboarding":["Onboard","Understand the unfamiliar code that will change","Entry points, owners and existing tests are cited by file path"],
+"domain-modeling":["Model","Identify business entities and invariants","Invariants are written down and each has a test idea"],
+"architecture-decision-record":["ADR","Record a decision and its trade-offs","Options, chosen option and consequences are recorded"],
+"change-impact-analysis":["Impact","Predict the blast radius of the change","Every caller, consumer and data path is listed with evidence"],
+"implementation-planning":["Plan","Turn analysis into ordered, testable steps","Each step names its files and the check that proves it"],
+"minimal-diff-implementation":["Build","Make a focused, complete change","The diff contains nothing unrelated to the plan"],
+"test-driven-change":["TDD","Implement through failing then passing tests","A test was seen failing before the fix and passing after"],
+"systematic-debugging":["Debug","Find the root cause, not the symptom","The cause is reproduced and explains every observed symptom"],
+"code-review":["Review","Evidence-backed review of the diff","Each finding cites a line and a concrete failure"],
+"api-contract-review":["API","Protect API and event compatibility","Every consumer is compatible or has a migration path"],
+"security-boundary-review":["Security","Check authorization and trust boundaries","Each entry point's auth check is located and tested"],
+"resilience-review":["Resilience","Validate timeouts, retries and failure handling","Timeouts, retry limits and idempotency are confirmed in code"],
+"database-change-review":["DB","Review schema and ORM changes","Constraints, nullability and locking behaviour are checked"],
+"query-performance-review":["Query","Analyse SQL and query plans","Query plan captured before and after, with timings"],
+"migration-safety-review":["Migrate","Plan a safe, reversible migration","Rollback is written and the lock time is estimated"],
+"ui-quality-review":["UI","Review workflows and every UI state","Loading, empty, error and success states all exist"],
+"accessibility-review":["A11y","Evaluate accessibility","Keyboard path and labels checked against WCAG criteria"],
+"performance-budget-review":["Perf","Set and verify performance budgets","Measured numbers are compared with the budget"],
+"regression-test-capture":["Regress","Turn the bug into a permanent test","The test fails on the old code and passes on the new"],
+"observability-readiness":["Observe","Validate logs, metrics and traces","The new path emits a signal someone would page on"],
+"release-readiness":["Release","Judge deployment readiness","Rollout, flag and rollback steps are confirmed"],
+"incident-to-regression":["Incident","Turn an incident into prevention work","Timeline, cause and prevention items each have an owner"],
+"verification-before-completion":["Verify","Require evidence before claiming done","A ledger maps every claim to a command and its result"]};
+const SC=[
+{id:"feature",chip:"Add coupon codes to checkout",type:"Feature",risk:"High",why:"Touches pricing, order totals and a public API. Requirements are ambiguous (stacking? expiry?), so the route starts by grilling them. No database migration beyond one new table, so the migration skill is skipped.",
+kw:["add","feature","new","coupon","build","implement","support"],
+steps:[
+["requirements-grill","Questions before any code:\n1. Can two coupons stack? (assumed: no, logged)\n2. Percent, fixed amount, or both?\n3. Does a coupon apply before or after tax?\n4. What happens to a coupon when an order is refunded?\nBlocked on 3: asked the product owner."],
+["codebase-onboarding","Checkout total is computed in src/checkout/pricing.ts:42\nOrders persist via OrderRepository (src/orders/repo.ts)\nExisting tests: tests/pricing.spec.ts (14 cases)\nNo current discount concept anywhere."],
+["domain-modeling","Entities: Coupon, Redemption, Order\nInvariants:\n- order total is never below 0\n- one redemption per coupon per customer\n- expired coupon is rejected at checkout, not at cart"],
+["change-impact-analysis","Blast radius:\n- POST /checkout response gains `discount` (additive, safe)\n- invoice PDF template reads order.total (unchanged)\n- analytics export sums order.total: needs discount column\nNot affected: payments service (receives final amount)"],
+["implementation-planning","1. coupons table + model         -> repo test\n2. applyCoupon() in pricing.ts   -> unit tests for 3 invariants\n3. POST /checkout accepts code   -> API test\n4. analytics export column       -> snapshot test"],
+["test-driven-change","RED   pricing.spec: 'total never below 0' fails (no clamp)\nGREEN clamp added in applyCoupon()\nRED   'expired coupon rejected' fails\nGREEN expiry check added\n4 new tests, all seen failing first."],
+["minimal-diff-implementation","Diff: 6 files, +182 / -4\nNo renames, no formatting churn, no unrelated refactors.\nSkipped: tempting cleanup of pricing.ts (logged as follow-up)."],
+["security-boundary-review","Coupon code is guessable (6 chars). Added: rate limit on\nPOST /checkout code attempts, server-side validation only,\nno coupon list endpoint exposed to customers."],
+["code-review","1 finding: applyCoupon() reads coupon twice (race on\nlast redemption). Fixed with a unique constraint on\n(coupon_id, customer_id). Cited: pricing.ts:88"],
+["verification-before-completion","Claim                         Evidence              Status\nunit tests pass               npm test pricing      PASSED\nAPI accepts code              api.spec checkout     PASSED\nfull suite                    npm test              PASSED\nanalytics export              not run locally       UNVERIFIED"]],
+m:[[1,4],[5,1],[14,6],[1,4]]},
+{id:"bug",chip:"Customers charged twice on fast double-click",type:"Bug fix",risk:"Medium",why:"A clear, reproducible defect in one flow. The short bug route is enough: find the root cause, lock it in with a regression test, make the smallest fix, verify. No design or planning skills needed.",
+kw:["bug","fix","broken","error","twice","crash","fails","wrong"],
+steps:[
+["systematic-debugging","Reproduced: two POST /pay within 300ms -> 2 charges.\nHypotheses: (a) UI double submit (b) no idempotency key.\nEvidence: server logs show 2 distinct requests, same cart.\nRoot cause: payment API called without an idempotency key.\n(a) is a symptom; (b) explains every case, including API clients."],
+["regression-test-capture","tests/pay.spec.ts: 'concurrent pay requests charge once'\nOn old code: FAILED (2 charges)\nOn fixed code: PASSED (1 charge)"],
+["minimal-diff-implementation","Diff: 2 files, +11 / -2\nIdempotency key = cart id + attempt, passed to payment API.\nButton disable added as UX polish only; the fix is server-side."],
+["verification-before-completion","Claim                         Evidence              Status\ndouble charge fixed           pay.spec concurrent   PASSED\nno regression in payments     npm test payments     PASSED\nstaging card test             not available         BLOCKED"]],
+m:[[0,1],[3,0],[9,2],[1,3]]},
+{id:"db",chip:"Orders page takes 9 seconds to load",type:"Performance",risk:"Medium",why:"Slow page backed by a database query. Route goes through query and database reviews, and the migration skill because the likely fix is an index on a large table.",
+kw:["slow","performance","query","index","database","sql","seconds","load"],
+steps:[
+["codebase-onboarding","Orders page -> GET /orders -> OrderRepository.list()\nORM call builds: SELECT * FROM orders WHERE account_id=? ORDER BY created_at DESC\nTable size: about 40M rows."],
+["query-performance-review","EXPLAIN ANALYZE (before): Seq Scan on orders, 8,940 ms\nAlso found: N+1, one SELECT per order for customer name (50 queries).\nPlan: composite index (account_id, created_at), eager-load customer."],
+["database-change-review","New index only, no column changes.\nCheck: index will not duplicate existing idx_orders_account (it will;\ndrop the old one after rollout)."],
+["migration-safety-review","CREATE INDEX CONCURRENTLY (no table lock)\nEstimated build: about 6 min on 40M rows\nRollback: DROP INDEX CONCURRENTLY idx_orders_account_created\nRun outside peak hours: needs human approval."],
+["test-driven-change","Added query-count test: list() must issue at most 2 queries.\nFailed at 51, passes at 2 after eager loading."],
+["verification-before-completion","Claim                         Evidence              Status\nquery count reduced           repo.spec count       PASSED\nplan uses index               EXPLAIN on staging    PASSED  (38 ms)\nproduction latency            after rollout         NOT YET RUN"]],
+m:[[0,2],[4,1],[3,3],[0,3]]},
+{id:"api",chip:"Rename user_id to account_id in Orders API",type:"Cross-service",risk:"High",why:"A public field rename breaks every consumer that reads it. The route adds contract, resilience, observability and release checks, because the failure would show up in other services, not this one.",
+kw:["rename","api","field","contract","service","endpoint","microservice","breaking"],
+steps:[
+["change-impact-analysis","Consumers of `user_id` in Orders API responses:\n- billing-service (reads on every invoice)\n- mobile app v4.2+ (cannot be force-updated)\n- data warehouse nightly export\nPlus Kafka event order.created carries the field."],
+["api-contract-review","Breaking change. Plan: expand and contract.\nPhase 1: emit both user_id and account_id\nPhase 2: consumers migrate\nPhase 3: remove user_id after mobile v4.1 share < 1%"],
+["resilience-review","billing-service parses strictly and would crash on missing field.\nConfirmed it tolerates the extra field (tested with payload sample)."],
+["implementation-planning","1. Serializer emits both fields       -> contract test\n2. Event schema v2 with both fields   -> schema registry check\n3. Deprecation header on old field    -> API test\n4. Removal ticket with a date and owner"],
+["test-driven-change","Contract test: response contains user_id AND account_id, equal values.\nFailed, then passed after serializer change."],
+["code-review","No findings on diff. Noted: event v2 must be registered\nbefore deploy or producers will reject it."],
+["observability-readiness","Metric added: requests reading deprecated field, by client.\nThis is the signal that decides when phase 3 is safe."],
+["release-readiness","Deploy order: schema registry -> orders service.\nRollback: redeploy previous serializer, no data change.\nNo feature flag needed: change is additive."],
+["verification-before-completion","Claim                         Evidence              Status\nboth fields present           contract.spec         PASSED\nevent v2 accepted             registry check        PASSED\nbilling compatible            payload replay        PASSED\nmobile compatible             not tested on device  UNVERIFIED"]],
+m:[[0,3],[4,0],[3,2],[1,4]]},
+{id:"typo",chip:"Fix a typo in the README",type:"Docs",risk:"Low",why:"No code, no behaviour change. The router deliberately skips every design and review skill. Only the closing verification runs, to confirm nothing else changed.",
+kw:["typo","readme","docs","comment","spelling","documentation"],
+steps:[
+["minimal-diff-implementation","Diff: README.md, +1 / -1 (\"recieve\" -> \"receive\")."],
+["verification-before-completion","Claim                         Evidence              Status\nonly README changed           git diff --stat       PASSED\nmarkdown renders              preview               PASSED"]],
+m:[[0,0],[0,0],[3,1],[1,2]]}];
+const MET=[["Clarifying questions asked before coding","more is better"],["Unsupported assumptions in the final answer","fewer is better"],["Files touched (scope creep shows as more)","fewer is better"],["Completion claims backed by evidence","more is better"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let sc=SC[0],cur=0,timer=null;
+$("chips").innerHTML=SC.map(s=>`<button type="button" class="chip" data-id="${s.id}" aria-pressed="false">${esc(s.chip)}</button>`).join("");
+const svg=$("map"),fig=$("fig");
+function draw(){
+const W=fig.clientWidth,H=fig.clientHeight,n=sc.steps.length,vert=W<600;
+let pts=[];
+if(vert){const top=36,bot=36,gap=(H-top-bot)/Math.max(n-1,1);pts=sc.steps.map((s,i)=>[48,top+i*gap]);}
+else{const L=60,R=60,gap=(W-L-R)/Math.max(n-1,1);pts=sc.steps.map((s,i)=>[n===1?W/2:L+i*gap,H/2]);}
+let o=`<defs><linearGradient id="lg" x1="0" x2="${vert?0:1}" y1="0" y2="${vert?1:0}"><stop offset="0" stop-color="#7fe0b8"/><stop offset="1" stop-color="#e6f5c8"/></linearGradient></defs>`;
+if(n>1)o+=`<path d="M${pts.map(p=>p.join(",")).join(" L")}" stroke="#0a2a24" stroke-width="14" fill="none" stroke-linecap="round" transform="translate(0,3)"/><path d="M${pts.map(p=>p.join(",")).join(" L")}" stroke="url(#lg)" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+const done=pts.slice(0,cur+1);
+if(done.length>1)o+=`<path d="M${done.map(p=>p.join(",")).join(" L")}" stroke="#ff6f59" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+sc.steps.forEach((s,i)=>{const [x,y]=pts[i],k=SK[s[0]],on=i===cur,past=i<cur;
+const r=on?15:11;
+o+=`<g class="stn" tabindex="0" role="button" data-i="${i}" aria-label="Station ${i+1}: ${esc(s[0])}">`;
+o+=`<circle cx="${x}" cy="${y}" r="24" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${on?"#ff6f59":past?"#ffb3a6":"#fff"}" stroke="#00463c" stroke-width="4"/>`;
+o+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#00463c">${i+1}</text>`;
+if(vert){o+=`<text x="${x+30}" y="${y+5}" font-size="15" font-weight="${on?700:500}" fill="${on?"#fff":"#cfe3da"}">${esc(k[0])}<tspan fill="#8fb5a9" font-weight="400" font-size="13">  ${esc(s[0])}</tspan></text>`;}
+else{const up=i%2===0,ly=up?y-30:y+44;o+=`<text x="${x}" y="${ly}" text-anchor="middle" font-size="15" font-weight="${on?700:500}" fill="${on?"#fff":"#cfe3da"}">${esc(k[0])}</text>`;}
+o+=`</g>`;});
+svg.innerHTML=o;
+svg.querySelectorAll(".stn").forEach(g=>{g.addEventListener("click",()=>{stop();go(+g.dataset.i)});g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();stop();go(+g.dataset.i)}})});
+fig.style.minHeight=vert?(n*52+60)+"px":"";}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function phaseOf(id){return AREAS.find(a=>a[1].includes(id))[0]}
+function renderStep(){
+const s=sc.steps[cur],k=SK[s[0]];
+$("step").innerHTML=`<span class="phase">Station ${cur+1} of ${sc.steps.length} · ${esc(phaseOf(s[0]))}</span><h2>${esc(s[0])}</h2><p class="purpose">${esc(k[1])}</p><pre>${esc(s[1])}</pre><div class="gate"><i>✓</i><div><b>Evidence gate.</b> ${esc(k[2])}</div></div><div class="nav"><button class="btn ghost" id="prev" type="button" ${cur===0?"disabled":""}>Previous</button><button class="btn" id="next" type="button">${cur===sc.steps.length-1?"Start over":"Next station"}</button></div>`;
+$("prev").onclick=()=>{stop();go(cur-1)};
+$("next").onclick=()=>{stop();go(cur===sc.steps.length-1?0:cur+1)};
+const route=sc.steps.map(x=>x[0]);
+$("net").innerHTML=AREAS.map(a=>`<h3>${esc(a[0])}</h3><div class="grid">${a[1].map(id=>`<span class="sk${id===s[0]?" cur":route.includes(id)||id==="engineering-router"?" on":""}">${esc(id)}</span>`).join("")}</div>`).join("");
+$("mapCap").textContent=`Route for "${sc.chip}": ${sc.steps.length} stations. Click a station or press play.`;}
+function renderBars(){
+const max=Math.max(...sc.m.flat(),1);
+$("bars").innerHTML=MET.map((t,i)=>{const [a,b]=sc.m[i];return `<div class="bar"><div class="lbl"><span>${esc(t[0])}</span><span>${a} → ${b}</span></div><div class="track"><div class="fill wo" style="width:${Math.max(a/max*100,1.5)}%"></div><div class="fill wi" style="width:${Math.max(b/max*100,1.5)}%"></div></div></div>`}).join("");}
+function go(i){cur=Math.max(0,Math.min(i,sc.steps.length-1));draw();renderStep();}
+function pick(s,label){
+sc=s;cur=0;stop();
+document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.id===s.id));
+$("vType").textContent=s.type;
+const r=$("vRisk");r.textContent=s.risk;r.className="risk-"+(s.risk==="High"?"high":s.risk==="Medium"?"med":"low");
+$("vCount").textContent=`${s.steps.length+1} of 25`;
+$("vWhy").textContent=(label?`Closest match for "${label}". `:"")+s.why;
+go(0);renderBars();}
+function stop(){if(timer){clearInterval(timer);timer=null;$("play").textContent="▶ Play route";}}
+$("play").onclick=()=>{if(timer){stop();return}
+if(cur===sc.steps.length-1)go(0);
+$("play").textContent="❚❚ Pause";
+timer=setInterval(()=>{if(cur>=sc.steps.length-1){stop();return}go(cur+1)},1800);};
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){$("task").value="";pick(SC.find(s=>s.id===b.dataset.id))}});
+$("f").addEventListener("submit",e=>{e.preventDefault();const t=$("task").value.trim().toLowerCase();if(!t)return;
+let best=SC[0],bs=-1;SC.forEach(s=>{const sc2=s.kw.filter(k=>t.includes(k)).length;if(sc2>bs){bs=sc2;best=s}});
+pick(best,$("task").value.trim());});
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("inst").textContent);$("copy").textContent="Copied"}catch(err){$("copy").textContent="Select and copy"}setTimeout(()=>$("copy").textContent="Copy",1600)};
+pick(SC[0]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Skill catalogue
+
+| # | Skill | Area | Invocation guidance | Purpose |
+|---:|---|---|---|---|
+| 1 | [`engineering-router`](../skills/engineering-router/SKILL.md) | orchestration | explicit entry point | Route work through the smallest useful set of engineering skills; do not turn every task into a heavyweight process. |
+| 2 | [`requirements-grill`](../skills/requirements-grill/SKILL.md) | discovery | explicit workflow | Expose ambiguity early through concise, prioritized questions and turn answers into testable requirements. |
+| 3 | [`codebase-onboarding`](../skills/codebase-onboarding/SKILL.md) | discovery | automatic when repository is unfamiliar | Build an evidence-backed map of how the project actually works. |
+| 4 | [`domain-modeling`](../skills/domain-modeling/SKILL.md) | discovery | automatic when domain rules or state are unclear | Create a shared, precise model of domain concepts and invariants before implementation. |
+| 5 | [`architecture-decision-record`](../skills/architecture-decision-record/SKILL.md) | design | automatic when a material design choice is made | Capture decisions so future agents and developers understand not only what was chosen but why. |
+| 6 | [`change-impact-analysis`](../skills/change-impact-analysis/SKILL.md) | design | automatic for non-trivial changes | Predict the blast radius using repository evidence rather than intuition. |
+| 7 | [`implementation-planning`](../skills/implementation-planning/SKILL.md) | design | explicit workflow after requirements are clear | Turn decisions into small tasks that a capable engineer or coding agent can execute without guessing. |
+| 8 | [`minimal-diff-implementation`](../skills/minimal-diff-implementation/SKILL.md) | implementation | automatic during code changes | Optimize for the smallest complete, understandable, reversible change. |
+| 9 | [`test-driven-change`](../skills/test-driven-change/SKILL.md) | implementation | automatic for behavior changes and bug fixes | Make tests specify behavior and provide fast feedback throughout implementation. |
+| 10 | [`systematic-debugging`](../skills/systematic-debugging/SKILL.md) | implementation | automatic when behavior is incorrect or a test fails | Find and prove the root cause instead of patching symptoms. |
+| 11 | [`code-review`](../skills/code-review/SKILL.md) | quality | automatic for meaningful diffs or explicit review requests | Act as an independent reviewer, prioritizing actionable defects over style preferences. |
+| 12 | [`api-contract-review`](../skills/api-contract-review/SKILL.md) | quality | automatic when an API or event contract changes | Validate contracts across producers and consumers, including compatibility and failure semantics. |
+| 13 | [`database-change-review`](../skills/database-change-review/SKILL.md) | data | automatic when persistence, ORM models, SQL, or data access changes | Review data correctness, integrity, concurrency, query shape, and operational safety together. |
+| 14 | [`query-performance-review`](../skills/query-performance-review/SKILL.md) | data | automatic when query latency, throughput, or database load matters | Diagnose query cost using execution evidence and application context before recommending changes. |
+| 15 | [`security-boundary-review`](../skills/security-boundary-review/SKILL.md) | security | automatic for auth, identity, data access, dependencies, and trust-boundary changes | Review security at trust boundaries and verify that access is enforced server-side. |
+| 16 | [`resilience-review`](../skills/resilience-review/SKILL.md) | reliability | automatic for distributed systems, queues, external APIs, and critical workflows | Ensure failure behavior is deliberate, bounded, observable, and safe to retry. |
+| 17 | [`ui-quality-review`](../skills/ui-quality-review/SKILL.md) | frontend | automatic for user-facing interface changes | Review the interface as a complete user workflow, not just a screenshot or happy path. |
+| 18 | [`accessibility-review`](../skills/accessibility-review/SKILL.md) | frontend | automatic for user-facing UI and component changes | Catch accessibility barriers through semantic review and practical keyboard and assistive-technology checks. |
+| 19 | [`performance-budget-review`](../skills/performance-budget-review/SKILL.md) | performance | automatic for performance-sensitive changes | Turn vague performance expectations into measurable budgets and reproducible validation. |
+| 20 | [`migration-safety-review`](../skills/migration-safety-review/SKILL.md) | data | automatic for schema, data, infrastructure, and contract migrations | Prevent downtime, data loss, long locks, and deployment-order failures during migrations. |
+| 21 | [`regression-test-capture`](../skills/regression-test-capture/SKILL.md) | testing | automatic after a confirmed bug fix or incident | Ensure a known bug cannot silently return and that the test verifies user-visible behavior. |
+| 22 | [`observability-readiness`](../skills/observability-readiness/SKILL.md) | operations | automatic for new services, workflows, APIs, and critical changes | Make failures and performance regressions diagnosable without exposing sensitive data. |
+| 23 | [`release-readiness`](../skills/release-readiness/SKILL.md) | delivery | explicit checkpoint before production release | Provide a risk-based release decision rather than a generic checklist with unchecked assumptions. |
+| 24 | [`incident-to-regression`](../skills/incident-to-regression/SKILL.md) | operations | explicit workflow after an incident or production defect | Turn incidents into verified engineering improvements without blame or unsupported causal claims. |
+| 25 | [`verification-before-completion`](../skills/verification-before-completion/SKILL.md) | quality | automatic before claiming a task is complete | Replace confidence and memory with observed verification results. |

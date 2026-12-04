@@ -1,0 +1,7 @@
+{
+  "name": "engineering-agent-skills",
+  "version": "0.1.0",
+  "description": "Evidence-backed senior-engineering skills for coding agents: risk-based routing, requirements grilling, impact analysis, minimal diffs, systematic debugging and verification before completion.",
+  "license": "MIT",
+  "keywords": ["engineering", "code-review", "debugging", "testing", "verification", "skills"]
+}
