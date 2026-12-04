@@ -23,13 +23,40 @@ This is a proposed independent skill collection. It is not affiliated with Matt 
 - `docs/WORKFLOWS.md` — recommended end-to-end skill chains.
 - `docs/DEPENDENCIES.md` — dependency map and invocation boundaries.
 - `docs/COMPETITIVE-LANDSCAPE.md` — existing projects and differentiation.
-- `evals/` — pressure scenarios and a manual evaluation rubric.
+- `.claude-plugin/` — Claude Code plugin and marketplace manifests.
+- `evals/` — pressure scenarios, a manual evaluation rubric, and a sample `shop-api` fixture project used by the eval harness.
 - `scripts/validate-skills.py` — local validation: frontmatter, names, description length, related-skill references, broken links and eval coverage (`--strict` makes missing evals fail).
+
+## Install
+
+### Claude Code (plugin)
+
+This repository is a Claude Code plugin marketplace. In an interactive `claude` session, run:
+
+```
+/plugin marketplace add Dpkbinwal/engineering-agent-skills
+/plugin install engineering-agent-skills@engineering-agent-skills-dev
+```
+
+Restart Claude Code if prompted. Then confirm it worked:
+
+- `/plugin` lists **engineering-agent-skills** under **Installed**.
+- Typing `/engineering-agent-skills:` autocompletes the skills, e.g. `/engineering-agent-skills:systematic-debugging`.
+- Skills also activate on their own when a task matches, e.g. asking Claude to debug a failing test.
+
+To install from a local clone instead, pass the folder path: `/plugin marketplace add <path-to-this-repo>`.
+
+To update: `/plugin marketplace update engineering-agent-skills-dev`.
+To remove: `/plugin uninstall engineering-agent-skills@engineering-agent-skills-dev`, then `/plugin marketplace remove engineering-agent-skills-dev`.
+
+### Other agents (manual copy)
+
+See Quick start below: copy the skill folders you need into your agent's skills directory.
 
 ## Quick start
 
 1. Choose only the skills relevant to your task.
-2. Copy the desired skill folder(s) into the skills directory supported by your coding agent.
+2. Copy the desired skill folder(s) into the skills directory supported by your coding agent (Claude Code users can use the plugin install above instead).
 3. Read the target client's current documentation for its exact skill discovery path and invocation behavior.
 4. Start with `engineering-router` for a new task, or invoke a specialist skill directly.
 5. Keep project-specific rules in the repository's own `AGENTS.md`, `CLAUDE.md`, or equivalent instructions. These skills are deliberately generic.
