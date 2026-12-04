@@ -1,8 +1,8 @@
 ---
 type: regex
 match: contains
-weight: 1
 flags: i
+weight: 1
 ---
 
-warehouse|csv|export
+warehouse|finance|csv|nightly

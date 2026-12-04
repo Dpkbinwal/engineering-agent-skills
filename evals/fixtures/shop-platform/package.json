@@ -1,0 +1,9 @@
+{
+  "name": "shop-platform",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Orders and coupons service for the web shop",
+  "scripts": {
+    "test": "node --test"
+  }
+}

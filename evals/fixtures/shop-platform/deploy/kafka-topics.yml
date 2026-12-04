@@ -1,0 +1,11 @@
+topics:
+  - name: orders
+    partitions: 12
+    retention_hours: 168
+    schema: json
+    producers:
+      - shop-platform
+    consumer_groups:
+      - billing-service
+      - fraud-scoring        # reads payload.customerId to build customer risk history
+      - analytics-ingest

@@ -40,7 +40,17 @@ py -3 evals/harness/report.py results/*.json --label "baseline v0.1"
 
 **Platform note:** cases that grant `Bash` need the OS sandbox. Native Windows has none, so Bash runs are refused there. Run Bash-granting suites from **WSL2** or Linux, with Node.js and Claude Code installed and logged in inside it. Read-only cases (all `change-impact-analysis` cases and the `trigger--explain-pricing` and `trigger--endpoint-list` cases) also run on native Windows.
 
-**Cost guide:** about $0.18 per agent run, measured on the first smoke run. A full flagship pass is 18 cases × 3 runs × 2 arms ≈ 108 runs ≈ $20. Use `--case`/`--tag` and `--runs 1` while authoring, and run the full suite only at milestone gates.
+**Model tiers (keep token spend low):**
+
+| Stage | Agent model | Runs | Judge |
+|---|---|---|---|
+| Authoring and grader debugging | `--model haiku` | `--runs 1` | haiku (default) |
+| Checking a skill rewrite | `--model sonnet` | `--runs 1` or `2` | haiku |
+| Milestone gate (numbers in BENCHMARKS.md) | target model (default) | 3 | haiku |
+
+Haiku runs are only for checking that cases and graders work. Don't publish their scores as benchmarks, because skill value differs by model.
+
+**Cost guide:** about $0.18 per agent run on the default model, measured on the first smoke run. A full flagship pass is 18 cases × 3 runs × 2 arms ≈ 108 runs ≈ $20. Use `--case`/`--tag` and `--runs 1` while authoring, and run the full suite only at milestone gates.
 
 **Reading results:** the `skill-fired` grader shows whether the skill actually loaded. In two-arm runs it is an indicator only and doesn't count toward the score. If Δ is near zero and the skill rarely fired, fix the skill's `description`; the content never got a chance to work.
 

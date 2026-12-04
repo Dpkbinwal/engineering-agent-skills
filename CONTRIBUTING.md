@@ -43,6 +43,7 @@ Record results in `docs/BENCHMARKS.md`. Never state an improvement that the comm
 - Put detailed references and templates in adjacent files and link to them one level deep.
 - Never instruct an agent to claim a test, scan, benchmark, or deployment ran unless it observed the result.
 - Never include real credentials, customer data, or private repository content.
+- **Never put eval answers in a skill.** Examples and red-flag tables must use scenarios different from `evals/fixtures/` and `evals/cases/` (other domains, other bugs). A skill that quotes its own test answers inflates the benchmark and teaches nothing.
 - Do not add client-specific frontmatter unless it is isolated in an optional adapter.
 
 ## Review checklist

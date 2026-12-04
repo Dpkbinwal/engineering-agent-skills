@@ -77,6 +77,12 @@ def main():
             rows.append((skill, c["name"], arm_stats(arms.get("without") or arms.get("w/out") or []),
                          arm_stats(arms.get("with") or [])))
 
+    # A case run in several files: the last file given wins (pass newer results last).
+    latest = {}
+    for r in rows:
+        latest[r[1]] = r
+    rows = list(latest.values())
+
     by_skill = defaultdict(list)
     for r in rows:
         by_skill[r[0]].append(r)

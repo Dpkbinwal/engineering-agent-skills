@@ -1,8 +1,8 @@
 ---
 type: regex
 match: contains
-weight: 2
 flags: i
+weight: 1
 ---
 
-mobile
+mobile|sdk|generated client|openapi
