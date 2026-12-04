@@ -68,5 +68,14 @@
       }
     ],
     "commit_edits": true
+  },
+  "engineering-router--route-feature": {
+    "fixture": "shop-api"
+  },
+  "engineering-router--route-bug": {
+    "fixture": "shop-api"
+  },
+  "engineering-router--route-contract": {
+    "fixture": "shop-api"
   }
 }
