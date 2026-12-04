@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 EVALS = ROOT / "evals"
+CASES = EVALS / "cases"
 STRICT = "--strict" in sys.argv[1:]
 
 MIN_DESC, MAX_DESC = 60, 1024
@@ -88,13 +89,14 @@ for skill_dir in skill_dirs:
         for md in sorted(refs.rglob("*.md")):
             check_links(md, f"{name}/{md.relative_to(skill_dir).as_posix()}")
 
-    # Eval coverage (warning until --strict)
-    scen_dir = EVALS / "scenarios" / name
-    n_scen = len(list(scen_dir.glob("*.yaml"))) if scen_dir.is_dir() else 0
+    # Eval coverage (warning until --strict).
+    # Behaviour cases: evals/cases/<skill>--<slug>/prompt.md
+    # Should-not-trigger coverage: a evals/cases/trigger--*/graders/not-<skill>.md file
+    n_scen = sum(1 for d in CASES.glob(f"{name}--*") if (d / "prompt.md").exists()) if CASES.is_dir() else 0
     if n_scen < MIN_SCENARIOS:
-        warnings.append(f"{name}: {n_scen} eval scenarios (need {MIN_SCENARIOS})")
-    if not (EVALS / "trigger" / f"{name}.yaml").exists():
-        warnings.append(f"{name}: no trigger eval file")
+        warnings.append(f"{name}: {n_scen} eval cases (need {MIN_SCENARIOS})")
+    if not (CASES.is_dir() and any(CASES.glob(f"trigger--*/graders/not-{name}.md"))):
+        warnings.append(f"{name}: no should-not-trigger case")
 
 # Repository docs links
 for doc in [ROOT / "README.md", ROOT / "CONTRIBUTING.md", *sorted((ROOT / "docs").glob("*.md"))]:

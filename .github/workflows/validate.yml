@@ -14,6 +14,11 @@ jobs:
           python-version: "3.12"
       - name: Repository validator
         run: python scripts/validate-skills.py
+      - name: Generated eval scaffolds are up to date
+        run: python evals/harness/build_cases.py --check
+      - name: Fixture test suite passes
+        working-directory: evals/fixtures/shop-api
+        run: node --test
       - name: Official Agent Skills format check
         # Non-blocking until the skills-ref install source is confirmed on the first CI run.
         continue-on-error: true

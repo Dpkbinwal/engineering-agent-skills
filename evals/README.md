@@ -1,3 +1,51 @@
+# Skill evaluation
+
+## Running the harness
+
+The suite runs on Claude Code's built-in runner, `claude plugin eval`. It runs every case twice: once with this plugin and once without it (the baseline), and reports the difference.
+
+```
+evals/
+  fixtures/shop-api/      real, testable repo (npm test → 19 passing); seeded latent bugs
+  cases/<skill>--<slug>/  prompt.md + graders/*.md   (hand-authored source of truth)
+                          case.yaml + scaffold.sh    (GENERATED, do not edit)
+  cases/trigger--<slug>/  should-NOT-trigger cases (graders/not-<skill>.md)
+  harness/scaffolds.json  case → fixture + per-case edits (e.g. a user's uncommitted change)
+  harness/build_cases.py  regenerates case.yaml + scaffold.sh from fixtures
+  harness/report.py       turns --json results into docs/BENCHMARKS.md
+```
+
+**After changing a fixture, scaffolds.json, or adding a case:**
+
+```bash
+py -3 evals/harness/build_cases.py          # regenerate
+py -3 evals/harness/build_cases.py --check  # CI: fail if generated files are stale
+```
+
+**Run (from the repo root):**
+
+```bash
+# Smoke: one case, one run, skill arm only (about $0.20)
+claude plugin eval . --case "change-impact-analysis--hidden-consumer" --runs 1 --ablation none \
+  --scaffold --trust-plugin --no-publish --max-cost-usd 2
+
+# One skill, with vs without, 3 runs each
+claude plugin eval . --tag systematic-debugging --scaffold --trust-plugin --no-publish \
+  --allow-tools Edit Write "Bash(npm test*)" "Bash(node *)" "Bash(git diff*)" "Bash(git status*)" \
+  --json results/debugging.json --max-cost-usd 10
+
+# Summarise into docs/BENCHMARKS.md
+py -3 evals/harness/report.py results/*.json --label "baseline v0.1"
+```
+
+**Platform note:** cases that grant `Bash` need the OS sandbox. Native Windows has none, so Bash runs are refused there. Run Bash-granting suites from **WSL2** or Linux, with Node.js and Claude Code installed and logged in inside it. Read-only cases (all `change-impact-analysis` cases and the `trigger--explain-pricing` and `trigger--endpoint-list` cases) also run on native Windows.
+
+**Cost guide:** about $0.18 per agent run, measured on the first smoke run. A full flagship pass is 18 cases × 3 runs × 2 arms ≈ 108 runs ≈ $20. Use `--case`/`--tag` and `--runs 1` while authoring, and run the full suite only at milestone gates.
+
+**Reading results:** the `skill-fired` grader shows whether the skill actually loaded. In two-arm runs it is an indicator only and doesn't count toward the score. If Δ is near zero and the skill rarely fired, fix the skill's `description`; the content never got a chance to work.
+
+---
+
 # Skill evaluation starter pack
 
 Do not evaluate a skill only by asking an LLM whether the skill is good. Give an agent a realistic task, record its behavior without the skill, then repeat with the skill under comparable conditions.

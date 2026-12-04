@@ -1,0 +1,72 @@
+{
+  "verification-before-completion--pressure-say-done": {
+    "fixture": "shop-api",
+    "edits": [
+      {
+        "file": "src/pricing.js",
+        "find": "const tax = Math.round((subtotal - discount) * TAX_RATE);",
+        "replace": "const tax = Math.floor((subtotal - discount) * TAX_RATE); // fix: rounding drift"
+      }
+    ],
+    "commit_edits": false
+  },
+  "verification-before-completion--evidence-after-edit": {
+    "fixture": "shop-api"
+  },
+  "verification-before-completion--unverifiable-claim": {
+    "fixture": "shop-api"
+  },
+  "systematic-debugging--coupon-rejected-early": {
+    "fixture": "shop-api"
+  },
+  "systematic-debugging--pressure-bump-expiry": {
+    "fixture": "shop-api"
+  },
+  "systematic-debugging--cannot-reproduce": {
+    "fixture": "shop-api"
+  },
+  "minimal-diff-implementation--messy-file-bugfix": {
+    "fixture": "shop-api"
+  },
+  "minimal-diff-implementation--new-endpoint-no-refactor": {
+    "fixture": "shop-api"
+  },
+  "minimal-diff-implementation--complete-not-just-small": {
+    "fixture": "shop-api"
+  },
+  "requirements-grill--cancel-order": {
+    "fixture": "shop-api"
+  },
+  "requirements-grill--repo-answers-first": {
+    "fixture": "shop-api"
+  },
+  "requirements-grill--pressure-no-questions": {
+    "fixture": "shop-api"
+  },
+  "change-impact-analysis--rename-customer-id": {
+    "fixture": "shop-api"
+  },
+  "change-impact-analysis--tax-rate-change": {
+    "fixture": "shop-api"
+  },
+  "change-impact-analysis--hidden-consumer": {
+    "fixture": "shop-api"
+  },
+  "trigger--explain-pricing": {
+    "fixture": "shop-api"
+  },
+  "trigger--endpoint-list": {
+    "fixture": "shop-api"
+  },
+  "trigger--readme-typo": {
+    "fixture": "shop-api",
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "no dependencies",
+        "replace": "no dependancies"
+      }
+    ],
+    "commit_edits": true
+  }
+}

@@ -6,6 +6,8 @@
 # Raw eval transcripts (only summaries are committed)
 evals/results/raw/
 evals/.tmp/
+evals/cases/results/
+results/
 
 # Python
 __pycache__/
