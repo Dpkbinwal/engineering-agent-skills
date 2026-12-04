@@ -1,0 +1,11 @@
+{
+  "name": "engineering-agent-skills-dev",
+  "owner": { "name": "Pradeep Binwal" },
+  "plugins": [
+    {
+      "name": "engineering-agent-skills",
+      "source": "./",
+      "description": "Evidence-backed senior-engineering skills for coding agents."
+    }
+  ]
+}
