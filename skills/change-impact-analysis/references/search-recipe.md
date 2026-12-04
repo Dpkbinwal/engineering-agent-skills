@@ -4,7 +4,7 @@ Run each step and record hits as file:line. Adapt the commands to the tools avai
 
 | # | Look for | How |
 |---|---|---|
-| 1 | Exact name, all casings | `customerId`, `customer_id`, `CustomerId`, `CUSTOMER_ID`, `customer-id` |
+| 1 | Exact name, all casings | `invoiceNumber`, `invoice_number`, `InvoiceNumber`, `INVOICE_NUMBER`, `invoice-number` |
 | 2 | Shared shapes | serializers, DTOs, `toJSON`, `toResponse`, view models. Then **search for their callers** |
 | 3 | Outbound payloads | webhooks, event publishers (`publish`, `emit`, `send`), message schemas |
 | 4 | Jobs and schedulers | `jobs/`, `workers/`, `cron`, queue consumers. Look for anything that **recomputes** using the changed value |

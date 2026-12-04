@@ -37,4 +37,4 @@ These scenarios are deliberately different from the eval fixtures.
 
 ## 3. When the repo answers everything
 
-"Add a coupon `SPRING20` for 20% off until 31 May." The type, value and expiry are all given, and the format is visible in the coupon list. Nothing needs asking: add it, with a test. Grilling a fully specified request wastes the user's time.
+"Add a shipping zone `Nordics` with a flat $12 rate, same rules as the existing `Benelux` zone." Everything is specified, and the format is visible in the zone config. Nothing needs asking: add it, with a test. Grilling a fully specified request wastes the user's time.

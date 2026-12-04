@@ -1,6 +1,6 @@
 ---
 name: requirements-grill
-description: "Use FIRST when asked to add, build, implement or support a feature, workflow or business rule (e.g. 'add order cancellation', 'add loyalty points', 'support refunds', 'add a new coupon'), before writing any code. Checks what the repo already answers, then asks the few business questions only the user can answer (who may do it, which states, money/refunds, notifications, downstream systems) or labels unavoidable guesses as assumptions. Not for bug fixes, refactors, or requests whose rules are already fully specified."
+description: "Use FIRST when asked to add, build, implement or support a feature, workflow or business rule (e.g. 'add subscription pausing', 'support gift cards', 'let users invite teammates', 'add a new pricing tier'), before writing any code. Checks what the repo already answers, then asks the few business questions only the user can answer (who may do it, which states, money/refunds, notifications, downstream systems) or labels unavoidable guesses as assumptions. Not for bug fixes, refactors, or requests whose rules are already fully specified."
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ Stop invented business rules from becoming code. Before implementing a feature, 
 ## When to use
 
 - Any request to add, build, implement or support a feature, workflow, status, permission or business rule.
-- The request is short ("add cancellation", "add loyalty points") compared with the decisions it implies.
+- The request is short ("add pausing", "support gift cards") compared with the decisions it implies.
 - The user says "don't ask, just build it". Then use the assumption path in step 6.
 
 **Not for:** bug fixes with a clear expected behaviour, refactors, or requests that already spell out the rules.

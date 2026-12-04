@@ -27,7 +27,7 @@ Use this as a checklist of the decisions a feature can imply. Answer from the re
 
 Give options, not open questions:
 
-> Can customers cancel **paid** orders?
-> a) No: only unpaid orders can be cancelled (simplest; no refund flow)
-> b) Yes, with an automatic full refund (needs the payment provider's refund API)
-> c) Yes, but staff approve the refund (needs an admin step)
+> When a team downgrades its plan mid-cycle, what happens to the money?
+> a) Change applies at the next renewal (simplest; no proration)
+> b) Immediate change with a prorated credit (needs proration logic)
+> c) Immediate change, no credit (simple, but likely support complaints)

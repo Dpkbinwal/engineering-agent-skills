@@ -22,9 +22,9 @@ These scenarios are deliberately different from the eval fixtures, so the skill 
 
 ## 3. Cannot reproduce
 
-**Report:** "Shipping was charged on an order over $50, which should ship free."
+**Report:** "My timesheet shows 7.5 hours for an 8-hour shift. The calculation is broken."
 
-**Good:** compute it from the code. The free-shipping check uses the subtotal *after* discount, so a $55 cart with a $10 coupon is $45 and pays shipping. That matches the documented rule. Report "could not reproduce a defect: behaviour matches the rule", show the numbers, and ask for the order id. If the business meant "before discount", that is a requirements question, not a bug fix. No code changes.
+**Good:** compute it from the code. Shifts over 6 hours deduct a 30-minute unpaid break (`policy/breaks.ts`), so 8h becomes 7.5h. That matches the documented policy. Report "could not reproduce a defect: behaviour matches the rule", show the numbers, and ask for the shift id in case a break was deducted twice. If the policy itself is wrong, that's a requirements question, not a bug fix. No code changes.
 
 ## 4. The three-strike rule
 

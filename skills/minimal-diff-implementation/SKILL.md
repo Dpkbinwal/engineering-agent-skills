@@ -19,7 +19,7 @@ Make the smallest change that fully does what was asked. Small makes it reviewab
 
 ## Workflow
 
-1. **State the change in one sentence** before editing: "Make coupon lookup case-insensitive." Everything in the diff must serve that sentence.
+1. **State the change in one sentence** before editing: "Make username lookup case-insensitive." Everything in the diff must serve that sentence.
 2. **Find everything the change requires** (the "complete" half):
    - the code path itself;
    - tests that assert the old behaviour and must be updated;

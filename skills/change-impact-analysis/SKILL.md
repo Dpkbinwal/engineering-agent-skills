@@ -22,7 +22,7 @@ Find everything a change touches, using repository evidence rather than intuitio
 
 1. **Name the change precisely:** what symbol, field or value, and what changes about it (name, type, meaning, presence, value).
 2. **Search wide, not just the call graph.** Run the [search recipe](references/search-recipe.md). At minimum, search:
-   - direct references: the exact name in all casings (`customerId`, `customer_id`, `CUSTOMER_ID`);
+   - direct references: the exact name in all casings (`invoiceNumber`, `invoice_number`, `INVOICE_NUMBER`);
    - serialisers and shared shapes, and *everything that calls them* (APIs, webhooks, events, exports);
    - background jobs, cron and queue consumers that recompute or read the value;
    - specs and generated code: OpenAPI or GraphQL schemas, generated SDKs and clients, protobufs;
@@ -30,7 +30,7 @@ Find everything a change touches, using repository evidence rather than intuitio
    - persistence: migrations, SQL, ORM mappings, stored historical data;
    - tests with hard-coded values, fixtures and snapshots;
    - docs that publish the contract.
-3. **Trace each hit one level further.** For a shared function, ask who calls it. For a value, ask who recomputes it later. Recomputing old records with a new value is a classic hidden break (for example, refunds or reports recomputed with a new rate).
+3. **Trace each hit one level further.** For a shared function, ask who calls it. For a value, ask who recomputes it later. Recomputing old records with a new value is a classic hidden break (for example, balances, fees or reports recomputed with a new constant).
 4. **Classify each impact:**
    - **Breaking (external):** consumers you can't change in lockstep, such as partners, shipped apps, other teams' services, warehouses.
    - **Breaking (internal):** code or tests in this repo that must change.
