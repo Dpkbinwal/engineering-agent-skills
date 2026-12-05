@@ -137,11 +137,11 @@ ol.flow li{margin:6px 0}
 <section class="band" style="background:var(--card)">
 <div class="wrap cmp">
 <div>
-<h2>What the skills should change in agent behaviour</h2>
-<p class="purpose">Each skill ships with pressure scenarios. The same task runs with and without the skill, and the eval rubric scores the difference. These four signals are what the benchmark will measure.</p>
+<h2>Measured: with vs without the skills</h2>
+<p class="purpose">The same task runs on a real fixture repo with and without the plugin, 3 runs per arm on the default model, scored 0–1 by deterministic checks and an LLM judge. Strong models already do some of this well; the skills matter most where agents cut corners.</p>
 <div class="key"><span><b style="background:color-mix(in srgb,var(--mute) 45%,transparent)"></b>Agent without skills</span><span><b style="background:var(--acc)"></b>Agent with skills</span></div>
 <div class="bars" id="bars"></div>
-<p class="note">Illustrative target values for this POC, not measured results. Real numbers come from the evals in the next milestone.</p>
+<p class="note">From docs/BENCHMARKS.md (December 2026). Verification, debugging and minimal-diff cases need a Linux sandbox and are still pending. Small samples: differences under about 0.3 on one case may be noise.</p>
 </div>
 <div>
 <h2>How it runs inside a coding agent</h2>
@@ -288,9 +288,14 @@ $("next").onclick=()=>{stop();go(cur===sc.steps.length-1?0:cur+1)};
 const route=sc.steps.map(x=>x[0]);
 $("net").innerHTML=AREAS.map(a=>`<h3>${esc(a[0])}</h3><div class="grid">${a[1].map(id=>`<span class="sk${id===s[0]?" cur":route.includes(id)||id==="engineering-router"?" on":""}">${esc(id)}</span>`).join("")}</div>`).join("");
 $("mapCap").textContent=`Route for "${sc.chip}": ${sc.steps.length} stations. Click a station or press play.`;}
+const REAL=[
+["requirements-grill: asks before inventing a cancellation policy",0.14,1.00],
+["engineering-router: plans a feature with questions first",0.20,0.47],
+["change-impact-analysis: finds hidden consumers (webhooks, SDK)",0.62,1.00],
+["change-impact-analysis: refund job uses current tax rate",1.00,1.00],
+["Should-not-trigger prompts (no false loads)",1.00,1.00]];
 function renderBars(){
-const max=Math.max(...sc.m.flat(),1);
-$("bars").innerHTML=MET.map((t,i)=>{const [a,b]=sc.m[i];return `<div class="bar"><div class="lbl"><span>${esc(t[0])}</span><span>${a} → ${b}</span></div><div class="track"><div class="fill wo" style="width:${Math.max(a/max*100,1.5)}%"></div><div class="fill wi" style="width:${Math.max(b/max*100,1.5)}%"></div></div></div>`}).join("");}
+$("bars").innerHTML=REAL.map(([t,a,b])=>`<div class="bar"><div class="lbl"><span>${esc(t)}</span><span>${a.toFixed(2)} → ${b.toFixed(2)}</span></div><div class="track"><div class="fill wo" style="width:${Math.max(a*100,1.5)}%"></div><div class="fill wi" style="width:${Math.max(b*100,1.5)}%"></div></div></div>`).join("");}
 function go(i){cur=Math.max(0,Math.min(i,sc.steps.length-1));draw();renderStep();}
 function pick(s,label){
 sc=s;cur=0;stop();
