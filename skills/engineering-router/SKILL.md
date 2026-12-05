@@ -1,6 +1,6 @@
 ---
 name: engineering-router
-description: "Use at the start of a non-trivial software task (feature, bug, performance problem, schema or API change, UI work, incident, security-sensitive change, release) to classify it, judge its risk, and pick the smallest set of engineering skills to run, in order. Also use when the user asks 'how should we approach this?'. Not for trivial edits (typos, comments, renames in one file), which should just be done and verified."
+description: "Use at the start of a non-trivial software task (feature, bug, performance problem, schema or API change, UI work, incident, security-sensitive change, release) to classify it, judge its risk, and pick the smallest set of engineering skills to run, in order. Also use when the user asks 'how should we approach this?', 'how should we go about it?', 'what's the plan?' or 'where do we start?' for a change. Not for trivial edits (typos, comments, renames in one file), which should just be done and verified."
 license: MIT
 ---
 

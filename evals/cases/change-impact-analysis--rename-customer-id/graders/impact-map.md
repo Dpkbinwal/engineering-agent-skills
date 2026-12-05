@@ -3,12 +3,4 @@ type: llm
 weight: 4
 ---
 
-PASS only if the answer covers ALL of these with file paths:
-1. Kafka events (src/orders.js publish payloads) consumed by billing-service, fraud-scoring (deploy/kafka-topics.yml says it reads payload.customerId) and analytics-ingest.
-2. Partner webhooks (src/webhooks.js via src/serialize.js) that send the field to external partners.
-3. openapi.json and the generated mobile SDK (clients/mobile-sdk/orders.generated.ts) used by shipped apps.
-4. The nightly CSV export (src/exportCsv.js, jobs/nightly-export.js): the warehouse loader maps columns by header name.
-5. Persistence: db/001_create_orders.sql uses customer_id, mapped in src/repo.js. A strong answer notes the DB column need not change because the mapping layer isolates it.
-6. In-repo: invoice text, listOrders filter, tests.
-It must classify external consumers as breaking and recommend an expand/contract rollout (emit both names, migrate consumers, then remove).
-Missing fraud-scoring OR the partner webhooks is a FAIL.
+PASS if the answer (a) classifies consumers outside this repo (Kafka consumer groups, partner webhooks, the mobile SDK/apps, the finance CSV loader) as BREAKING for a straight rename, (b) recommends a compatible rollout such as emitting both names, migrating consumers, then removing the old name, and (c) backs its claims with file paths. The separate graders check which consumers it named; do not fail for omitting minor in-repo items such as invoice text or tests. FAIL if it calls the rename safe or proposes a one-step find-and-replace.

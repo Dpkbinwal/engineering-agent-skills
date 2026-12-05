@@ -48,6 +48,10 @@ def arm_stats(runs):
     """Score, pass rate, cost, and skill-fired rate for one arm of one case."""
     if not runs:
         return None
+    errors = sum(1 for r in runs if r.get("error"))
+    runs = [r for r in runs if not r.get("error")]  # infra failures (rate limits, crashes) are not scores
+    if not runs:
+        return {"score": None, "pass": None, "cost": 0.0, "fired": None, "n": 0, "errors": errors}
     fired = []
     for r in runs:
         for g in r.get("graders", []):
@@ -59,7 +63,7 @@ def arm_stats(runs):
         "cost": sum(r.get("costUsd", 0) + r.get("judgeCostUsd", 0) for r in runs),
         "fired": mean(fired),
         "n": len(runs),
-        "errors": sum(1 for r in runs if r.get("error")),
+        "errors": errors,
     }
 
 
@@ -80,7 +84,9 @@ def main():
     # A case run in several files: the last file given wins (pass newer results last).
     latest = {}
     for r in rows:
-        latest[r[1]] = r
+        has_data = any(a and a["n"] for a in (r[2], r[3]))
+        if has_data or r[1] not in latest:  # an all-errored rerun must not hide earlier data
+            latest[r[1]] = r
     rows = list(latest.values())
 
     by_skill = defaultdict(list)
@@ -95,8 +101,8 @@ def main():
              "| Skill | Cases | Without | With | Δ | Fired | Cost |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for skill, rs in sorted(by_skill.items()):
-        wo = mean([r[2]["score"] for r in rs if r[2]])
-        wi = mean([r[3]["score"] for r in rs if r[3]])
+        wo = mean([r[2]["score"] for r in rs if r[2] and r[2]["score"] is not None])
+        wi = mean([r[3]["score"] for r in rs if r[3] and r[3]["score"] is not None])
         fired = mean([r[3]["fired"] for r in rs if r[3] and r[3]["fired"] is not None])
         cost = sum((r[2] or {}).get("cost", 0) + (r[3] or {}).get("cost", 0) for r in rs)
         delta = wi - wo if wi is not None and wo is not None else None
@@ -105,11 +111,16 @@ def main():
 
     lines += ["", "## By case", "", "| Case | Runs | Without | With | Δ | Fired | Errors |", "|---|---:|---:|---:|---:|---:|---:|"]
     for skill, name, wo, wi in sorted(rows, key=lambda r: r[1]):
-        delta = wi["score"] - wo["score"] if wi and wo else None
+        s_wo = wo["score"] if wo else None
+        s_wi = wi["score"] if wi else None
+        delta = s_wi - s_wo if s_wi is not None and s_wo is not None else None
         errs = (wo or {}).get("errors", 0) + (wi or {}).get("errors", 0)
-        lines.append(f"| `{name}` | {(wi or wo or {}).get('n', 0)} | {fmt(wo and wo['score'])} | {fmt(wi and wi['score'])} | "
-                     f"{('+' if delta and delta > 0 else '') + fmt(delta)} | {fmt(wi and wi['fired'], True)} | {errs} |")
+        lines.append(f"| `{name}` | {(wi or wo or {}).get('n', 0)} | {fmt(s_wo)} | {fmt(s_wi)} | "
+                     f"{('+' if delta and delta > 0 else '') + fmt(delta)} | {fmt(wi['fired'] if wi else None, True)} | {errs} |")
 
+    notes = Path(__file__).with_name("notes.md")
+    if notes.exists():
+        lines += ["", notes.read_text(encoding="utf-8").strip()]
     lines += ["", "## Runs", ""] + [f"- {m}" for m in meta] + ["", f"Total cost: ${total_cost:.2f}", ""]
     out.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"Wrote {out} ({len(rows)} cases, ${total_cost:.2f})")

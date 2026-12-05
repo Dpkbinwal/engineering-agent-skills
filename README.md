@@ -16,15 +16,35 @@ This is a proposed independent skill collection. It is not affiliated with Matt 
 6. **Risk-based workflow** — scale process to the change; do not run all 25 skills for every task.
 7. **Portable by design** — use the open Agent Skills folder format and avoid client-specific frontmatter.
 
+## How skills get picked
+
+You don't call skills from code. The coding agent sees each skill's one-line `description` and loads the full `SKILL.md` when a task matches it. For larger tasks, `engineering-router` classifies the work, counts risk signals (money, contracts, irreversible changes, unclear requirements) and names the smallest set of skills to run. You can always name a skill directly ("use systematic-debugging"). Every route ends with `verification-before-completion`.
+
+At rest, 25 skills cost roughly one line of context each.
+
+## Evidence
+
+Skills are benchmarked by running the same task with and without them (see [docs/BENCHMARKS.md](docs/BENCHMARKS.md) and [evals/README.md](evals/README.md)).
+
+- **Flagship (have eval cases):** `engineering-router`, `requirements-grill`, `change-impact-analysis`, `systematic-debugging`, `minimal-diff-implementation`, `verification-before-completion`.
+- **Experimental:** the other 19. They follow the same quality standard, but their benefit isn't proven yet.
+
+Early findings, reported honestly:
+- Strong models already do plain impact analysis well, so `change-impact-analysis` shows little gain there.
+- `requirements-grill` matters mostly because, without it, agents invent business rules for feature requests.
+- The cases that need a shell (verification, debugging, minimal diff) run under Linux/WSL2 and are still pending.
+
 ## What's included
 
-- `skills/` — 25 individual skills, each with a `SKILL.md`.
-- `docs/CATALOG.md` — skill descriptions and activation guidance.
+- `skills/` — 25 individual skills, each with a `SKILL.md` and `references/` (output templates, worked examples, checklists).
+- `docs/CATALOG.md` — every skill with its area, status and purpose.
+- `docs/BENCHMARKS.md` — with/without results from the eval harness.
 - `docs/WORKFLOWS.md` — recommended end-to-end skill chains.
 - `docs/DEPENDENCIES.md` — dependency map and invocation boundaries.
 - `docs/COMPETITIVE-LANDSCAPE.md` — existing projects and differentiation.
 - `.claude-plugin/` — Claude Code plugin and marketplace manifests.
-- `evals/` — pressure scenarios, a manual evaluation rubric, and a sample `shop-api` fixture project used by the eval harness.
+- `evals/` — eval harness on `claude plugin eval`: fixture repos, cases with graders, scaffold builder and report generator.
+- `scripts/setup-wsl-evals.sh`, `scripts/run-bash-evals.sh` — set up and run the shell-using eval cases on WSL2/Linux.
 - `scripts/validate-skills.py` — local validation: frontmatter, names, description length, related-skill references, broken links and eval coverage (`--strict` makes missing evals fail).
 
 ## Install
@@ -63,11 +83,16 @@ See Quick start below: copy the skill folders you need into your agent's skills 
 
 The Agent Skills format is portable, but client discovery paths and features differ. Do not assume that installing a folder in one location enables it in every agent.
 
-## Suggested first workflow
+## Typical routes
 
-`requirements-grill` → `codebase-onboarding` → `domain-modeling` → `change-impact-analysis` → `implementation-planning` → `test-driven-change` → `minimal-diff-implementation` → `code-review` → `verification-before-completion`
+| Task | Route |
+|---|---|
+| Typo or trivial edit | edit → `verification-before-completion` |
+| Clear bug | `systematic-debugging` → `regression-test-capture` → `verification-before-completion` |
+| Feature with open business rules | `requirements-grill` → `change-impact-analysis` → `implementation-planning` → `test-driven-change` → `minimal-diff-implementation` → `code-review` → `verification-before-completion` |
+| API/event field change | `change-impact-analysis` → `api-contract-review` → `release-readiness` → `verification-before-completion` |
 
-Skip steps that do not apply. For a small, clear bug fix, `systematic-debugging` → `regression-test-capture` → `verification-before-completion` may be enough.
+The full table is in [skills/engineering-router/SKILL.md](skills/engineering-router/SKILL.md).
 
 ## Validate
 

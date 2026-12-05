@@ -1,6 +1,6 @@
 ---
 name: requirements-grill
-description: "Use FIRST when asked to add, build, implement or support a feature, workflow or business rule (e.g. 'add subscription pausing', 'support gift cards', 'let users invite teammates', 'add a new pricing tier'), before writing any code. Checks what the repo already answers, then asks the few business questions only the user can answer (who may do it, which states, money/refunds, notifications, downstream systems) or labels unavoidable guesses as assumptions. Not for bug fixes, refactors, or requests whose rules are already fully specified."
+description: "Use FIRST when asked to add, build, implement or support a feature, workflow or business rule (e.g. 'add subscription pausing', 'support gift cards', 'let users invite teammates', 'add a new pricing tier'), before writing any code. Checks what the repo already answers, then asks the few business questions only the user can answer (who may do it, which states, money/refunds, notifications, downstream systems) or labels unavoidable guesses as assumptions. Use it even when the user says 'don't ask questions, just build it': then it switches to labelled assumptions. Not for bug fixes, refactors, or requests whose rules are already fully specified."
 license: MIT
 ---
 
